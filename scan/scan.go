@@ -4,15 +4,12 @@ import (
 	"bytes"
 	"findip/config"
 	"findip/ip"
+	"findip/scan/internal"
 	"findip/url"
 	"findip/util"
 	"io"
 	"net/http"
 	"sync"
-)
-
-var (
-	HttpGet = http.Get
 )
 
 // Scans for the IP address that responds with a body that includes the expected search-text string. Returns
@@ -50,7 +47,7 @@ func sendRequests(ips []string, port uint, endpoint string, protocol string) []r
 		go func() {
 			defer wg.Done()
 
-			resp, err := HttpGet(urlStr)
+			resp, err := internal.HttpGet(urlStr)
 			if err == nil {
 				data := responseData{
 					ip:   ip,

@@ -5,6 +5,7 @@ import (
 	"findip/config"
 	"findip/ip"
 	"findip/scan"
+	"findip/scan/internal"
 	"fmt"
 	"io"
 	"net/http"
@@ -18,9 +19,9 @@ func TestRunIpScanWillCallCorrectIpsInBatches(t *testing.T) {
 	expectedBatchSize := 5
 
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
 	// add data to this to allow the current batch's requests to finish (the amount of additions should match the length
@@ -29,7 +30,7 @@ func TestRunIpScanWillCallCorrectIpsInBatches(t *testing.T) {
 
 	callUrls := make([]string, 0, expectedBatchSize) // the URLs that HttpGet has been called with
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		callUrls = append(callUrls, url)
 
 		<-getRespondTriggerChan
@@ -120,14 +121,14 @@ func TestRunIpScanWillCallCorrectIpsInBatches(t *testing.T) {
 
 func TestRunIpScanWillConstructCorrectURLs(t *testing.T) {
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
 	callUrls := make([]string, 0, 5) // the URLs that HttpGet has been called with
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		callUrls = append(callUrls, url)
 
 		resp := &http.Response{
@@ -236,9 +237,9 @@ func TestRunIpScanWillConstructCorrectURLs(t *testing.T) {
 
 func TestRunIpScanWillRunCorrectAmountOfBatches(t *testing.T) {
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
 	// add data to this to allow the current batch's requests to finish (the amount of additions should match the length
@@ -247,7 +248,7 @@ func TestRunIpScanWillRunCorrectAmountOfBatches(t *testing.T) {
 
 	callCount := 0
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		callCount++
 
 		<-getRespondTriggerChan
@@ -305,14 +306,14 @@ func TestRunIpScanWillRunCorrectAmountOfBatches(t *testing.T) {
 
 func TestRunIpScanWillIgnoreErrorsFromHttpRequest(t *testing.T) {
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
 	callCount := 0
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		callCount++
 
 		// Failure during the second batch
@@ -349,14 +350,14 @@ func TestRunIpScanWillIgnoreErrorsFromHttpRequest(t *testing.T) {
 
 func TestRunIpScanWillIgnoreBadResponseFromHttpRequest(t *testing.T) {
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
 	callCount := 0
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		callCount++
 
 		// Failure during the second batch
@@ -398,16 +399,16 @@ func TestRunIpScanWillIgnoreBadResponseFromHttpRequest(t *testing.T) {
 
 func TestRunIpScanWillReturnFoundIp(t *testing.T) {
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
 	callCount := 0
 	searchText := "this is the text you're looking for"
 	successUrl := "http://192.168.2.5:80"
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		callCount++
 
 		// Find the correct text, during the second batch
@@ -458,12 +459,12 @@ func TestRunIpScanWillReturnFoundIp(t *testing.T) {
 
 func TestRunIpScanWillReturnEmptyStringIfSearchTextNotFound(t *testing.T) {
 	// setup mocks
-	originalHttpGet := scan.HttpGet
+	originalHttpGet := internal.HttpGet
 	defer func() {
-		scan.HttpGet = originalHttpGet
+		internal.HttpGet = originalHttpGet
 	}()
 
-	scan.HttpGet = func(url string) (*http.Response, error) {
+	internal.HttpGet = func(url string) (*http.Response, error) {
 		resp := &http.Response{
 			StatusCode: 200,
 			Status:     "200 OK",
